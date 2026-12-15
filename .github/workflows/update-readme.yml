@@ -1,0 +1,110 @@
+name: Update Profile Pulse
+
+on:
+  schedule:
+    # Runs automatically every 6 hours
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+    # Allows manual 1-click runs from the GitHub Actions tab
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - '.github/workflows/update-readme.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  update-readme:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Refresh Live Cloud Pulse in README.md
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_USER: shanakhter
+        run: |
+          python3 - << 'EOF'
+          import datetime
+          import json
+          import os
+          import re
+          import urllib.request
+
+          user = os.environ.get("GH_USER", "shanakhter")
+          token = os.environ.get("GITHUB_TOKEN", "")
+
+          # Fetch live public profile telemetry via GitHub REST API
+          public_repos = 1
+          followers = 0
+          try:
+              req = urllib.request.Request(
+                  f"https://api.github.com/users/{user}",
+                  headers={
+                      "Accept": "application/vnd.github+json",
+                      "User-Agent": f"{user}-profile-pulse",
+                      **({"Authorization": f"Bearer {token}"} if token else {}),
+                  },
+              )
+              with urllib.request.urlopen(req, timeout=10) as resp:
+                  data = json.loads(resp.read().decode("utf-8"))
+                  public_repos = data.get("public_repos", 1)
+                  followers = data.get("followers", 0)
+          except Exception:
+              pass
+
+          now_utc = datetime.datetime.now(datetime.timezone.utc)
+          timestamp = now_utc.strftime("%Y-%m-%d %H:%M UTC")
+
+          dispatches = [
+              ("Pocket terminal -> git push -> cloud runner compilation", "No local PC needed when your CI pipeline compiles on every push."),
+              ("Gradle & .NET builds offloaded to ephemeral Linux runners", "Constraints breed clean automation and reproducible releases."),
+              ("Unity, Kotlin & Python pipelines standing by for hackathons", "Fast iteration beats heavy hardware every single time."),
+              ("Automated build & telemetry sync verified on ubuntu-latest", "If a workflow step repeats twice, script it once and ship."),
+          ]
+
+          slot = (now_utc.timetuple().tm_yday * 4 + (now_utc.hour // 6)) % len(dispatches)
+          dispatch_line, system_note = dispatches[slot]
+
+          repo_label = "1 public repo" if public_repos == 1 else f"{public_repos} public repos"
+
+          dynamic_block = f"""<!-- DYNAMIC_PULSE:START -->
+          ```text
+          [RUNNER] ubuntu-latest // GitHub Actions Cron (6h cycle)
+          > LAST_SYNC       : {timestamp}
+          > PUBLIC_HUB      : {user}/{user} ({repo_label} | {followers} followers | private R&D active)
+          > BUILD_DISPATCH  : {dispatch_line}
+          > SYSTEM_NOTE     : "{system_note}"
+          ```
+          <!-- DYNAMIC_PULSE:END -->"""
+
+          # Strip leading indentation introduced by triple-quoted f-string
+          dynamic_block = "\n".join(line[10:] if line.startswith("          ") else line for line in dynamic_block.splitlines())
+
+          with open("README.md", "r", encoding="utf-8") as f:
+              readme = f.read()
+
+          updated_readme, count = re.subn(
+              r"<!-- DYNAMIC_PULSE:START -->.*?<!-- DYNAMIC_PULSE:END -->",
+              dynamic_block,
+              readme,
+              flags=re.DOTALL,
+          )
+
+          if count == 0:
+              raise RuntimeError("DYNAMIC_PULSE markers not found in README.md")
+
+          with open("README.md", "w", encoding="utf-8") as f:
+              f.write(updated_readme)
+          EOF
+
+      - name: Commit and push updated README
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git diff --staged --quiet || (git commit -m "chore(pulse): update live README telemetry [skip ci]" && git push)
