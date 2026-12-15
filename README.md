@@ -89,6 +89,20 @@ flowchart LR
 
 ---
 
+### 🔄 Live Cloud Pulse *(Auto-Updated via GitHub Actions)*
+
+<!-- DYNAMIC_PULSE:START -->
+```text
+[RUNNER] ubuntu-latest // GitHub Actions Cron (6h cycle)
+> LAST_SYNC       : Initializing first cloud heartbeat...
+> PUBLIC_HUB      : shanakhter/shanakhter (1 public repo | private R&D active)
+> BUILD_DISPATCH  : Pocket terminal -> git push -> cloud runner compilation
+> SYSTEM_NOTE     : "No local PC needed when your CI pipeline compiles on every push."
+```
+<!-- DYNAMIC_PULSE:END -->
+
+---
+
 ### 🎯 Engineering Principles
 
 1. **Constraints Breed Creativity:** Not having a local PC forced me to master Linux terminals, headless builds, and cloud CI/CD early—turning a hardware limitation into a portable, automated workflow.
