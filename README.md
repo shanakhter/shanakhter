@@ -94,10 +94,10 @@ flowchart LR
 <!-- DYNAMIC_PULSE:START -->
 ```text
 [RUNNER] ubuntu-latest // GitHub Actions Cron (6h cycle)
-> LAST_SYNC       : 2026-12-19 11:07 UTC
+> LAST_SYNC       : 2026-12-19 16:07 UTC
 > PUBLIC_HUB      : shanakhter/shanakhter (1 public repo | 0 followers | private R&D active)
-> BUILD_DISPATCH  : Gradle & .NET builds offloaded to ephemeral Linux runners
-> SYSTEM_NOTE     : "Constraints breed clean automation and reproducible releases."
+> BUILD_DISPATCH  : Unity, Kotlin & Python pipelines standing by for hackathons
+> SYSTEM_NOTE     : "Fast iteration beats heavy hardware every single time."
 ```
 <!-- DYNAMIC_PULSE:END -->
 
