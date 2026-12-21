@@ -94,10 +94,10 @@ flowchart LR
 <!-- DYNAMIC_PULSE:START -->
 ```text
 [RUNNER] ubuntu-latest // GitHub Actions Cron (6h cycle)
-> LAST_SYNC       : 2026-12-20 20:49 UTC
+> LAST_SYNC       : 2026-12-21 02:49 UTC
 > PUBLIC_HUB      : shanakhter/shanakhter (1 public repo | 0 followers | private R&D active)
-> BUILD_DISPATCH  : Automated build & telemetry sync verified on ubuntu-latest
-> SYSTEM_NOTE     : "If a workflow step repeats twice, script it once and ship."
+> BUILD_DISPATCH  : Pocket terminal -> git push -> cloud runner compilation
+> SYSTEM_NOTE     : "No local PC needed when your CI pipeline compiles on every push."
 ```
 <!-- DYNAMIC_PULSE:END -->
 
